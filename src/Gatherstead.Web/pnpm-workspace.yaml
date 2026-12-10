@@ -1,11 +1,6 @@
 # Require each newly resolved npm release to age for three days, as specified in
 # docs/SECURITY-DEPS.md. Both web and docs lockfiles were checked against this window before enabling.
 minimumReleaseAge: 4320
-# GHSA-86w9-cpqp-85rv (high): node-forge 1.4.1 contains the upstream signature-verification fix.
-# The exact release cleared the policy's 24-hour high-severity response window; remove this
-# version-scoped exclusion after 2026-10-30 04:44 UTC, when it clears the three-day age window.
-minimumReleaseAgeExclude:
-  - node-forge@1.4.1
 allowBuilds:
   '@parcel/watcher': true
   esbuild: true
@@ -24,10 +19,12 @@ overrides:
   "esbuild": ">=0.28.1"
   # Overrides shadow the direct dependency too, so keep this floor in step with package.json.
   serialize-javascript: ">=7.1.4 <8"
-  # GHSA-86w9-cpqp-85rv and related node-forge advisories are fixed in 1.4.1.
-  node-forge: ">=1.4.1 <2"
+  # GHSA-w73w-hhm4-q25p and earlier node-forge advisories are fixed in 1.4.4.
+  node-forge: ">=1.4.4 <2"
   "picomatch@2": "^2.3.2"
   "picomatch@4": "^4.0.4"
+  # GHSA-cf2h-pxjq-68xw and GHSA-c859-jr93-m5j4: fixed on the 11.x line in 11.0.8.
+  "minimatch@11": ">=11.0.8 <12"
   lodash: ">=4.17.24"
   defu: ">=6.1.5"
   # GHSA-587h-7wmj-h5pm and related launch-editor advisories are fixed in Vite 8.2.4.
@@ -78,8 +75,12 @@ overrides:
   "brace-expansion@1": ">=1.1.21 <2"
   "brace-expansion@2": ">=2.1.7 <3"
   "brace-expansion@5": ">=5.0.10 <6"
-  # GHSA-96hv-2xvq-fx4p (high): memory-exhaustion DoS from tiny fragments/data chunks, patched 8.21.0.
-  ws: ">=8.21.0"
+  # GHSA-37g9-w4hg-h9qr (high) and earlier ws advisories are fixed in 8.23.0.
+  ws: ">=8.23.0 <9"
+  # GHSA-ghv9-86vm-4v8m and GHSA-w3gc-668g-rf8f: command injection fixes on the 7.x line.
+  cross-spawn: ">=7.1.1 <8"
+  # GHSA-6jpm-p5cq-9q44: regular expression denial of service, fixed in 5.51.3.
+  terser: ">=5.51.3 <6"
   # 1.8.5 patches GHSA-395f-4hp3-45gv (quadratic-complexity DoS in parse()); 1.11.0 patches
   # GHSA-pqg4-j6r4-53mv (critical command injection via comment tokens). Bounded to the 1.x line.
   shell-quote: ">=1.11.0 <2"
@@ -109,13 +110,14 @@ overrides:
   # @nuxtjs/i18n, which declare ^5.9.0; bounded to the 5.x line.
   devalue: ">=5.9.1 <6"
   # GHSA-83rm-6c8r-g728 (high) / GHSA-8rc2-428q-7ww3 (low): Vue I18n escaping issues, patched
-  # in 11.4.14. Keep the exact-release @intlify runtime/compiler family aligned on its fixed 11.x line.
-  "@intlify/core": ">=11.4.14 <12"
-  "@intlify/core-base": ">=11.4.14 <12"
-  "@intlify/devtools-types": ">=11.4.14 <12"
-  "@intlify/message-compiler": ">=11.4.14 <12"
-  "@intlify/shared": ">=11.4.14 <12"
-  "vue-i18n": ">=11.4.14 <12"
+  # in 11.4.14; GHSA-9qc3-h48f-7h96 and GHSA-786j-gfwp-vhm5 are fixed in 11.4.22.
+  # Keep the exact-release @intlify runtime/compiler family aligned on its fixed 11.x line.
+  "@intlify/core": ">=11.4.22 <12"
+  "@intlify/core-base": ">=11.4.22 <12"
+  "@intlify/devtools-types": ">=11.4.22 <12"
+  "@intlify/message-compiler": ">=11.4.22 <12"
+  "@intlify/shared": ">=11.4.22 <12"
+  "vue-i18n": ">=11.4.22 <12"
   # GHSA-cp6q-959q-f8rh (moderate): mergeAttributes() turns an own __proto__ key into inherited
   # executable DOM attributes, patched 3.30.4.
   # GHSA-j95f-988m-3j2f (high): quadratic ReDoS in block/inline Markdown attribute parsing, patched

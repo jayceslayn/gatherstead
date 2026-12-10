@@ -1,18 +1,19 @@
 ---
-updated: 2026-10-08
+updated: 2026-12-10
 ---
 
 # Dependency Security & Update Policy
 
-This policy applies to the .NET solution, the Nuxt web app, and the Astro docs site.
+This policy applies to the .NET solution, the Nuxt web app, the Astro docs site,
+and the GitHub Actions and tools that build, audit, and deploy them.
 
 ## Update stand-off
 
 | Update type | Minimum age before adoption |
 |---|---:|
-| Direct dependency patch | 3 days |
-| Direct dependency minor | 7 days |
-| Direct dependency major | 30 days, with changelog review |
+| Direct dependency, action, or tool patch | 3 days |
+| Direct dependency, action, or tool minor update | 7 days |
+| Direct dependency, action, or tool major update | 30 days, with changelog review |
 | Transitive lockfile update | 3 days |
 | Development dependency | Same window as other dependencies |
 
@@ -21,44 +22,58 @@ response may use the exception below.
 
 ### Enforcing the windows
 
-pnpm supports minimumReleaseAge in minutes. It is not enabled in either JavaScript
-project. Before enabling it, confirm every resolved lockfile entry satisfies the
-window, then verify frozen installs in both projects. pnpm applies the setting to
-committed lockfiles as well as new resolutions.
+Both JavaScript projects set pnpm's minimumReleaseAge to three days. pnpm applies
+the setting to committed lockfiles as well as new resolutions.
 
-For an approved emergency update, minimumReleaseAgeExclude can exempt a specific
-package. Use a one-time zero-age install only when the security exception below
-applies, and record the reason in the change review.
+If a security deadline requires an earlier update, verify the upstream fix and
+document the exception in the security PR. Use `minimumReleaseAgeExclude` for the
+exact fixed package version in the affected workspace and remove it once the
+release clears the age window.
 
 ## Security response
 
-| Severity | Response |
-|---|---|
-| CVSS below 7.0 | Apply after 48 hours of community confirmation |
-| CVSS 7.0 to 8.9 | Apply after 24 hours of community confirmation |
-| CVSS 9.0 or higher with a public proof of concept | Apply within 24 hours |
+Use the fastest applicable deadline. All times are elapsed hours or calendar days.
 
-Skip the stand-off when a vulnerability is formally published and there is evidence
-of active exploitation, such as a CISA KEV listing, a vendor statement, or credible
-incident-response reporting. Confirm that the affected code is reachable in
-Gatherstead. Production request handling, authentication, EF Core, Nuxt SSR, and
-dependencies executed in CI are in scope.
+| Trigger | Contain within | Verify permanent fix within |
+|---|---|---|
+| Suspected or confirmed exploitation against Gatherstead | 1 hour | 24 hours |
+| Applicable vulnerability with known exploitation elsewhere or a credible working exploit | 4 hours on exposed or high-risk surfaces, 24 hours elsewhere | 24 hours on exposed or high-risk surfaces, 48 hours elsewhere |
+| Critical vulnerability without a known working exploit | 4 hours on exposed or high-risk surfaces | 48 hours on exposed or high-risk surfaces, 7 days elsewhere |
+| High severity without a known working exploit | As needed | 72 hours on exposed or high-risk surfaces, 7 days elsewhere |
+| Medium or low severity without a known working exploit | As needed | 7 days on exposed or high-risk surfaces, 14 days elsewhere |
 
-If a public proof of concept exists for a critical issue without evidence of active
-exploitation, escalate review immediately. Do not treat an advisory's severity alone
-as proof of exploitation.
+Treat the public API and Nuxt SSR, authentication and tenant-data paths, and CI/CD
+jobs with deployment credentials or access to release artifacts as exposed or
+high-risk when the vulnerable code is plausibly reachable. Check the deployed
+version and reachability during triage. Use vendor severity or CVSS when needed
+(critical at 9.0 or above, high at 7.0–8.9), and escalate when the issue creates a
+credible path to tenant-data exposure or deployment compromise. Use CISA KEV,
+vendor statements, or credible security reporting as evidence of exploitation.
+
+Start the containment clock at the first credible signal for the applicable tier.
+The fix clock starts when a suitable fix is available or the tier is triggered,
+whichever comes later. Keep any earlier deadline when the tier changes. Start
+incident response immediately if exploitation against Gatherstead is suspected or
+confirmed. If a suitable fix is unavailable, keep any immediate containment in
+place and apply a verified ongoing mitigation within the fix window measured from
+the trigger. Record the owner, affected surface, mitigation, and next review time
+until a permanent fix is verified.
+
+The emergency targets draw on the December 2026 [ASD vulnerability response
+guidance](https://www.cyber.gov.au/ism/2026-12/guidelines-for-system-management#vulnerability-management).
 
 ## Emergency patch procedure
 
 1. Create a branch named sec/<cve-id> from main.
-2. Update the affected manifest and lockfile.
-3. Run the relevant vulnerability audit and build/test gates.
-4. Open a security PR with the advisory link and the reason for any stand-off
-   exception.
+2. Update the affected manifest and lockfile, workflow reference, or tool pin.
+3. Run the relevant vulnerability audit and build/test or workflow checks.
+4. Open a security PR with the advisory link, affected surfaces, deadlines, and
+   the reason for any stand-off exception.
 5. Merge after one reviewer when the required checks pass, then deploy through the
    standard pipeline.
-6. Update active policy or compatibility notes if the fix changes future dependency
-   work. Keep incident timelines and completed-audit narratives out of this policy.
+6. Verify the fix in the running service or affected workflow. Confirm the deployed
+   runtime separately when it is affected. Record the result in the security PR or
+   incident record and update compatibility notes if the fix changes future work.
 
 ## Controls
 
@@ -94,24 +109,48 @@ as proof of exploitation.
   with the Swashbuckle ASP.NET Core package.
 - Keep each workspace's advisory overrides bounded to compatible major versions;
   their comments describe the affected package and required floor.
-- The web workspace pins node-forge to the fixed 1.4.1 security release. Its
-  version-scoped `minimumReleaseAgeExclude` is temporary; remove it once that
-  release has passed the three-day age window.
+- The CI Node pin uses the December 9 security release, 24.24.0, before its
+  routine stand-off has elapsed. Verify the separately hosted Node runtime when
+  assessing the [December Node advisories](https://nodejs.org/en/blog/vulnerability/december-2026-security-releases).
+
+## Open .NET advisories
+
+The API resolves `Microsoft.Bcl.Cryptography` 10.0.16 to address
+[CVE-2026-128145](https://github.com/advisories/GHSA-jhxf-6qff-p2jg). This
+security update was applied before the three-day stand-off to meet the response
+deadline. The advisory also affects .NET runtimes through 10.0.15; the package
+update does not patch the hosted runtime. Verify the deployed version separately.
 
 ## Open web advisories
 
+The web lockfile resolves `tar` 7.x through Nitro's `@vercel/nft` and
+`@mapbox/node-pre-gyp`. Current advisories include high-severity findings fixed in
+tar 8, but `@mapbox/node-pre-gyp` declares `tar` 7.x and expects `tar.extract` to
+return a Node stream. tar 8 returns a promise instead. Review upstream consumer
+support before changing major versions. At least one
+[advisory](https://github.com/advisories/GHSA-7c32-79xj-j3jp) includes a working
+proof of concept; assess reachability and the applicable response deadline for
+credentialed CI jobs and deployed artifacts separately.
+
 The web lockfile resolves `deepmerge` 4.3.1 through Nuxt's Nitro build chain.
 [Its advisory](https://github.com/advisories/GHSA-gcqx-w48m-w2h4) lists no patched
-version, and npm has not published 4.3.2. Keep the low-severity finding visible in audit
-output; the web audit and dependency-review CI gates fail at high severity. Do not force
-an unpublished version. Recheck the advisory and registry during dependency audits.
+version, and npm has not published 4.3.2. Although the December 2026 audit did not
+report it, recheck the advisory and registry during dependency audits. Do not force an
+unpublished version. The web audit and dependency-review CI gates fail at high severity.
 
 ## Automation and ownership
 
 - [.github/dependabot.yml](../.github/dependabot.yml) manages weekly updates for
   NuGet, the web app, the docs site, and GitHub Actions.
 - [.github/workflows/dependency-audit.yml](../.github/workflows/dependency-audit.yml)
-  runs NuGet, web pnpm, docs pnpm, and dependency-review audits.
+  runs NuGet and pnpm audits on repository activity and daily on the default branch;
+  dependency review runs on pull requests.
+- Verify Dependabot alerts and security updates are enabled and route urgent GitHub,
+  vendor, and exploitation alerts to a primary and backup maintainer, including
+  weekends. Use a daily audit of `main` as a backstop for advisory detection.
+- Include the actions and tool versions in `.github/workflows/` in routine update
+  reviews. Check upstream releases for tools installed in workflow steps that
+  Dependabot does not manage.
 - CI reads each project's pnpm version from its packageManager field. Keep that
   field and the CI setup in sync.
 - Pin local .NET tools in [.config/dotnet-tools.json](../.config/dotnet-tools.json).
