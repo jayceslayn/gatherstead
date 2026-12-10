@@ -109,9 +109,10 @@ guidance](https://www.cyber.gov.au/ism/2026-12/guidelines-for-system-management#
   with the Swashbuckle ASP.NET Core package.
 - Keep each workspace's advisory overrides bounded to compatible major versions;
   their comments describe the affected package and required floor.
-- The CI Node pin uses the December 9 security release, 24.24.0, before its
-  routine stand-off has elapsed. Verify the separately hosted Node runtime when
-  assessing the [December Node advisories](https://nodejs.org/en/blog/vulnerability/december-2026-security-releases).
+- The CI Node pin uses the December 9 security release, 26.15.0. The requested
+  move to Node 26 was made before the routine major-version stand-off elapsed.
+  Verify the separately hosted Node runtime when assessing the
+  [December Node advisories](https://nodejs.org/en/blog/vulnerability/december-2026-security-releases).
 
 ## Open .NET advisories
 
@@ -123,14 +124,11 @@ update does not patch the hosted runtime. Verify the deployed version separately
 
 ## Open web advisories
 
-The web lockfile resolves `tar` 7.x through Nitro's `@vercel/nft` and
-`@mapbox/node-pre-gyp`. Current advisories include high-severity findings fixed in
-tar 8, but `@mapbox/node-pre-gyp` declares `tar` 7.x and expects `tar.extract` to
-return a Node stream. tar 8 returns a promise instead. Review upstream consumer
-support before changing major versions. At least one
-[advisory](https://github.com/advisories/GHSA-7c32-79xj-j3jp) includes a working
-proof of concept; assess reachability and the applicable response deadline for
-credentialed CI jobs and deployed artifacts separately.
+The web workspace overrides `tar` to 8.x to address high-severity archive
+advisories. Nitro's `@mapbox/node-pre-gyp` consumer still declares tar 7 and
+requires [a tracked compatibility patch](../src/Gatherstead.Web/patches/@mapbox__node-pre-gyp@2.0.3.patch)
+for tar 8's promise-based API. Keep the compatibility tests passing and remove
+the patch only when the upstream consumer supports the resolved tar version.
 
 The web lockfile resolves `deepmerge` 4.3.1 through Nuxt's Nitro build chain.
 [Its advisory](https://github.com/advisories/GHSA-gcqx-w48m-w2h4) lists no patched

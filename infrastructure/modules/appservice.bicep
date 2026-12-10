@@ -168,7 +168,7 @@ resource webApp 'Microsoft.Web/sites@2023-12-01' = {
     // site uses a user-assigned identity rather than a system-assigned one).
     keyVaultReferenceIdentity: webManagedIdentityId
     siteConfig: {
-      linuxFxVersion: 'NODE|24-lts'
+      linuxFxVersion: 'NODE|26'
       minTlsVersion: '1.2'   // reject TLS < 1.2 at the platform edge (don't rely on the default)
       ftpsState: 'Disabled'  // no FTP/FTPS deployment surface; deploys go through run-from-package
       alwaysOn: appServicePlanSku != 'F1'

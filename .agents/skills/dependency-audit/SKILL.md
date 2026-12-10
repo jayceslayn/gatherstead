@@ -20,7 +20,7 @@ Read the [dependency security policy](../../../docs/SECURITY-DEPS.md) before cho
 
 ## 2. Environment and audit commands
 
-On Windows PowerShell, use pnpm.cmd. If Node or pnpm is not on PATH, load the repository's Node 24 version with fnm; avoid hardcoding an individual user's profile path.
+On Windows PowerShell, use pnpm.cmd. If Node or pnpm is not on PATH, load the version in `.node-version` with fnm; avoid hardcoding an individual user's profile path.
 
 Review advisories against the versions the repository actually uses.
 

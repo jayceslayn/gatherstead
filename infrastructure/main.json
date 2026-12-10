@@ -5,7 +5,7 @@
     "_generator": {
       "name": "bicep",
       "version": "0.44.1.10279",
-      "templateHash": "13301980787264863001"
+      "templateHash": "67245042107997174"
     }
   },
   "parameters": {
@@ -1260,7 +1260,7 @@
             "_generator": {
               "name": "bicep",
               "version": "0.44.1.10279",
-              "templateHash": "16309528226999050284"
+              "templateHash": "17227034450777113910"
             }
           },
           "parameters": {
@@ -1555,7 +1555,7 @@
                 "httpsOnly": true,
                 "keyVaultReferenceIdentity": "[parameters('webManagedIdentityId')]",
                 "siteConfig": {
-                  "linuxFxVersion": "NODE|24-lts",
+                  "linuxFxVersion": "NODE|26",
                   "minTlsVersion": "1.2",
                   "ftpsState": "Disabled",
                   "alwaysOn": "[not(equals(parameters('appServicePlanSku'), 'F1'))]",
