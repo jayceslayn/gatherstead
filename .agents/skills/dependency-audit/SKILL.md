@@ -1,12 +1,13 @@
 ---
 name: dependency-audit
-description: Audit and update dependencies across Gatherstead .NET, Nuxt, and Astro projects using current registry data, compatible lockfile changes, and repository verification gates.
-updated: 2026-10-08
+description: Audit and update Gatherstead .NET, Nuxt, Astro, and CI/CD dependencies. Triage security advisories, check release compatibility, and verify package and workflow changes.
+metadata:
+  updated: "2026-12-10"
 ---
 
 # Gatherstead Dependency Audit
 
-Use this guide with [docs/SECURITY-DEPS.md](../../../docs/SECURITY-DEPS.md). That document defines the update and security policy; this guide defines the repository layout and audit workflow.
+Read the [dependency security policy](../../../docs/SECURITY-DEPS.md) before choosing updates. It defines routine release-age windows, security response deadlines, and emergency patch exceptions.
 
 ## 1. Repository layout
 
@@ -15,16 +16,18 @@ Use this guide with [docs/SECURITY-DEPS.md](../../../docs/SECURITY-DEPS.md). Tha
 - tools/FlagsCodegen is outside Gatherstead.sln. Check it separately when a dependency change affects its inputs or outputs.
 - The Nuxt app in src/Gatherstead.Web and the Astro site in docs-site use independent pnpm installs and lockfiles. There is no root package.json; run pnpm commands from the relevant app directory.
 - CI obtains each pnpm version from that app's packageManager field. Keep the field and its pnpm/action-setup configuration consistent.
+- GitHub Actions and other CI/CD tools are dependencies. Review `.github/workflows/` and `.github/dependabot.yml` alongside the package projects on every routine audit.
 
 ## 2. Environment and audit commands
 
-On Windows PowerShell, use pnpm.cmd. If Node or pnpm is not on PATH, load the repository's Node 24 version with fnm; avoid hardcoding an individual user's profile path.
+On Windows PowerShell, use pnpm.cmd. If Node or pnpm is not on PATH, load the version in `.node-version` with fnm; avoid hardcoding an individual user's profile path.
 
-Run advisory audits against resolved lockfile versions:
+Review advisories against the versions the repository actually uses.
 
 - From src/Gatherstead.Web and docs-site, run pnpm audit --json.
 - From the repository root, run dotnet list Gatherstead.sln package --vulnerable --include-transitive.
 - Use pnpm outdated and dotnet list Gatherstead.sln package --outdated to identify direct updates, then check package registry metadata and publish times before applying stand-off windows.
+- Check GitHub Actions and pinned tools against upstream releases and advisories as described under [CI/CD dependency review](#7-cicd-dependency-review).
 
 Check full advisory ranges. An advisory may list disjoint affected ranges across major versions; do not infer safety from only the first range or from a declared version range. Review the resolved versions and the consumer path in each lockfile.
 
@@ -62,12 +65,12 @@ If API package changes could affect generated OpenAPI, build the API in Release 
 ## 5. Audit workflow
 
 1. Review git status and understand existing changes before touching manifests.
-2. Run NuGet and both npm advisory audits. Collect resolved vulnerable packages and dependency paths for the active task; do not append completed audit snapshots to this guide.
-3. Check direct dependency updates, peer ranges, runtime requirements, and registry publish times.
-4. Apply the stand-off windows in docs/SECURITY-DEPS.md. Treat an explicitly documented security exception as higher priority than routine update timing.
-5. Update direct manifests and the narrowest corresponding lockfiles. Regenerate locks with the owning package manager.
-6. Verify frozen pnpm installs in both JavaScript projects, NuGet locked restore, .NET build and tests, and the repository's frontend build/lint gates. For docs-site changes, run its build and check scripts.
-7. Re-run all advisory audits and review the final diff for unrelated lockfile movement.
+2. Run NuGet and both pnpm advisory audits and check workflow dependencies. Record affected resolved versions, dependency paths, and jobs for the active task.
+3. Triage security findings using the [security response deadlines](../../../docs/SECURITY-DEPS.md#security-response). Use exposure, reachability, impact, and credible evidence of exploitation. Prioritize potentially affected public API and Nuxt SSR paths, authentication and tenant-data access, and CI/CD jobs with deployment credentials or access to release artifacts.
+4. For routine updates, check release age, compatibility, and upstream release notes across packages, actions, and pinned tools. For security fixes, start triage immediately, apply the faster applicable deadline as evidence changes, and use the narrowest release-age exception needed to meet it. Use a recorded, version-scoped pnpm exception and remove it once the release clears the age window.
+5. Update the affected workflow references, tool pins, package manifests, and corresponding lockfiles. Regenerate lockfiles with the owning package manager.
+6. Verify frozen pnpm installs in both JavaScript projects, NuGet locked restore, .NET build and tests, and the repository's frontend build/lint gates for package changes. The Nuxt build includes TypeScript checking through `nuxt.config.ts`. For docs-site changes, run its build and check scripts. For workflow changes, verify affected jobs as described below.
+7. Re-run the relevant advisory checks and review the diff for unrelated changes. For urgent security work, track the owner and applicable deadlines. If a compatible fix is unavailable, verify the mitigation and record the next review time. Close the finding after verifying the fix in the running service or affected CI/CD job. Check the hosted runtime separately when affected.
 
 ## 6. Stop signals
 
@@ -77,10 +80,11 @@ If API package changes could affect generated OpenAPI, build the API in Release 
 - A proposed fix depends on a version the registry does not publish.
 - A Nuxt package change creates incompatible @nuxt/kit, unhead, Vite, or test-tool resolutions.
 - Generated OpenAPI changes unexpectedly. Review the API contract and generated consumers before accepting the change.
+- An action or tool upgrade needs broader permissions, a different deployment trigger, or a changed job contract. Surface the required change before proceeding with that upgrade.
 
-## 7. CI references
+## 7. CI/CD dependency review
 
-- .github/workflows/dependency-audit.yml runs NuGet, web pnpm, docs pnpm, and dependency-review checks.
-- .github/workflows/ci-cd.yml contains backend, frontend, OpenAPI freshness, migration, API, web, and demo jobs.
-- scripts/generate-openapi.sh updates the committed OpenAPI document and generated frontend artifacts. Review all outputs when intentionally changing the contract.
-- The web Nuxt build performs TypeScript checking through nuxt.config.ts. Run it alongside lint after web dependency changes.
+- Review [CI/CD](../../../.github/workflows/ci-cd.yml), the [dependency audit](../../../.github/workflows/dependency-audit.yml), and [docs deployment](../../../.github/workflows/docs.yml) for `uses:` references and tools installed in workflow steps. Follow local actions and reusable workflows where used. Include runner images, SDKs, runtimes, package managers, and tools used only in CI, such as ReportGenerator.
+- Use the weekly GitHub Actions Dependabot group as an input. Check upstream advisories and release notes for actions and separately pinned tools. Check runner and runtime support and compare action inputs, permissions, outputs, and artifacts before upgrading shared actions across workflows.
+- For workflow changes, validate YAML and check the affected jobs. Include Azure OIDC authentication, migration, packaging, and deployment checks when those jobs change. Use a safe authorized environment for deploy-only verification and report any unverified steps.
+- Check urgent alert coverage when auditing automation. Confirm advisory alerts reach a primary and backup maintainer, including weekends, and look for a daily audit of `main` as a backstop. Report gaps alongside the dependency findings.

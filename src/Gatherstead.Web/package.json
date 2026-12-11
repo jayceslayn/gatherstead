@@ -42,7 +42,7 @@
     "@nuxt/eslint": "^1.17.0",
     "@nuxt/nitro-server": "4.6.4",
     "@nuxt/test-utils": "^4.3.4",
-    "@types/node": "^24.19.2",
+    "@types/node": "26.6.6",
     "@vue/test-utils": "^2.5.1",
     "eslint": "^10.14.0",
     "openapi-typescript": "^7.13.0",

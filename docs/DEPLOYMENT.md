@@ -12,6 +12,7 @@ This project uses Always Encrypted with Secure Enclaves to protect sensitive dat
 - [Azure CLI](https://learn.microsoft.com/en-us/cli/azure/install-azure-cli) with Bicep extension: `az bicep install`
 - Contributor + User Access Administrator roles on the target subscription
 - .NET 10 SDK
+- Node.js from `.node-version` and pnpm for local web builds. Node 26 does not bundle Corepack, so install pnpm separately; CI installs it with `pnpm/action-setup`.
 
 ## CI/CD pipeline
 
@@ -58,7 +59,7 @@ infrastructure/
     identity.bicep         # User-assigned managed identity for the application
     keyvault.bicep         # Key Vault (Premium) + CMK key + RBAC role assignments
     sql.bicep              # SQL Server (Entra ID-only auth) + Database
-    appservice.bicep       # App Service Plan + API app (.NET 10) + Web app (Node 24)
+    appservice.bicep       # App Service Plan + API app (.NET 10) + Web app (Node 26)
     ci-identity.bicep      # GitHub Actions OIDC managed identity + deploy RBAC
   parameters/
     prod.bicepparam        # Environment params — copy from prod.bicepparam.example (gitignored)
@@ -405,7 +406,7 @@ cd ./publish/api && zip -r ../../api.zip .
 az webapp deploy --resource-group <resourceGroupName> --name <apiAppName> --src-path api.zip
 ```
 
-**Web** (Nuxt 4 SSR, Node 24):
+**Web** (Nuxt 4 SSR, Node 26):
 ```bash
 cd src/Gatherstead.Web
 pnpm build

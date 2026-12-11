@@ -1,11 +1,8 @@
 # Require each newly resolved npm release to age for three days, as specified in
 # docs/SECURITY-DEPS.md. Both web and docs lockfiles were checked against this window before enabling.
 minimumReleaseAge: 4320
-# GHSA-86w9-cpqp-85rv (high): node-forge 1.4.1 contains the upstream signature-verification fix.
-# The exact release cleared the policy's 24-hour high-severity response window; remove this
-# version-scoped exclusion after 2026-10-30 04:44 UTC, when it clears the three-day age window.
-minimumReleaseAgeExclude:
-  - node-forge@1.4.1
+patchedDependencies:
+  '@mapbox/node-pre-gyp@2.0.3': patches/@mapbox__node-pre-gyp@2.0.3.patch
 allowBuilds:
   '@parcel/watcher': true
   esbuild: true
@@ -24,10 +21,12 @@ overrides:
   "esbuild": ">=0.28.1"
   # Overrides shadow the direct dependency too, so keep this floor in step with package.json.
   serialize-javascript: ">=7.1.4 <8"
-  # GHSA-86w9-cpqp-85rv and related node-forge advisories are fixed in 1.4.1.
-  node-forge: ">=1.4.1 <2"
+  # GHSA-w73w-hhm4-q25p and earlier node-forge advisories are fixed in 1.4.4.
+  node-forge: ">=1.4.4 <2"
   "picomatch@2": "^2.3.2"
   "picomatch@4": "^4.0.4"
+  # GHSA-cf2h-pxjq-68xw and GHSA-c859-jr93-m5j4: fixed on the 11.x line in 11.0.8.
+  "minimatch@11": ">=11.0.8 <12"
   lodash: ">=4.17.24"
   defu: ">=6.1.5"
   # GHSA-587h-7wmj-h5pm and related launch-editor advisories are fixed in Vite 8.2.4.
@@ -78,15 +77,18 @@ overrides:
   "brace-expansion@1": ">=1.1.21 <2"
   "brace-expansion@2": ">=2.1.7 <3"
   "brace-expansion@5": ">=5.0.10 <6"
-  # GHSA-96hv-2xvq-fx4p (high): memory-exhaustion DoS from tiny fragments/data chunks, patched 8.21.0.
-  ws: ">=8.21.0"
+  # GHSA-37g9-w4hg-h9qr (high) and earlier ws advisories are fixed in 8.23.0.
+  ws: ">=8.23.0 <9"
+  # GHSA-ghv9-86vm-4v8m and GHSA-w3gc-668g-rf8f: command injection fixes on the 7.x line.
+  cross-spawn: ">=7.1.1 <8"
+  # GHSA-6jpm-p5cq-9q44: regular expression denial of service, fixed in 5.51.3.
+  terser: ">=5.51.3 <6"
   # 1.8.5 patches GHSA-395f-4hp3-45gv (quadratic-complexity DoS in parse()); 1.11.0 patches
   # GHSA-pqg4-j6r4-53mv (critical command injection via comment tokens). Bounded to the 1.x line.
   shell-quote: ">=1.11.0 <2"
-  # node-tar < 7.5.19: GHSA-23hp-3jrh-7fpw (critical, decompression/parse DoS) plus
-  # GHSA-8x88-c5mf-7j5w (infinite loop on negative entry size).
-  # GHSA-r292-9mhp-454m: uncontrolled recursion in mapHas/filesFilter, patched 7.5.21.
-  tar: ">=7.5.21"
+  # tar 8 fixes multiple high-severity archive extraction advisories without a 7.x fix.
+  # node-pre-gyp 2.0.3's tar 7 stream and callback calls are adapted in its pnpm patch.
+  tar: ">=8.1.5 <9"
   # GHSA-2p49-hgcm-8545: svgo's removeScripts plugin leaves some executable scripts intact (XSS).
   # Both consumers (ipx, postcss-svgo) are on the 4.x line, so keep the override bounded there.
   # GHSA-w27v-7q3p-w38r (high) + GHSA-4vpr-x523-8j87 (moderate): two more removeScripts bypasses
@@ -94,7 +96,7 @@ overrides:
   svgo: ">=4.1.0 <5"
   # GHSA-f88m-g3jw-g9cj: sharp < 0.35.0 bundles a libvips with four CVEs. Patched only on the 0.35
   # line, which is a major bump for ipx (declares ^0.34); bounded to 0.35.x. Requires node >=20.9,
-  # satisfied by the node 24 used in CI.
+  # satisfied by the Node 26 used in CI.
   # GHSA-rgj7-g3m4-5g8c (high): two more libheif CVEs (GHSA-g89c-p67h-r497, GHSA-2jg2-4ch7-h545),
   # patched 0.35.4. GHSA-wq5f-xc86-pv6w (high, librsvg) is patched in 0.35.5.
   sharp: ">=0.35.5 <0.36"
@@ -109,13 +111,14 @@ overrides:
   # @nuxtjs/i18n, which declare ^5.9.0; bounded to the 5.x line.
   devalue: ">=5.9.1 <6"
   # GHSA-83rm-6c8r-g728 (high) / GHSA-8rc2-428q-7ww3 (low): Vue I18n escaping issues, patched
-  # in 11.4.14. Keep the exact-release @intlify runtime/compiler family aligned on its fixed 11.x line.
-  "@intlify/core": ">=11.4.14 <12"
-  "@intlify/core-base": ">=11.4.14 <12"
-  "@intlify/devtools-types": ">=11.4.14 <12"
-  "@intlify/message-compiler": ">=11.4.14 <12"
-  "@intlify/shared": ">=11.4.14 <12"
-  "vue-i18n": ">=11.4.14 <12"
+  # in 11.4.14; GHSA-9qc3-h48f-7h96 and GHSA-786j-gfwp-vhm5 are fixed in 11.4.22.
+  # Keep the exact-release @intlify runtime/compiler family aligned on its fixed 11.x line.
+  "@intlify/core": ">=11.4.22 <12"
+  "@intlify/core-base": ">=11.4.22 <12"
+  "@intlify/devtools-types": ">=11.4.22 <12"
+  "@intlify/message-compiler": ">=11.4.22 <12"
+  "@intlify/shared": ">=11.4.22 <12"
+  "vue-i18n": ">=11.4.22 <12"
   # GHSA-cp6q-959q-f8rh (moderate): mergeAttributes() turns an own __proto__ key into inherited
   # executable DOM attributes, patched 3.30.4.
   # GHSA-j95f-988m-3j2f (high): quadratic ReDoS in block/inline Markdown attribute parsing, patched

@@ -26,7 +26,7 @@ overrides:
   # GHSA-ch52-4w7c-c8xp: the released fixed version is 4.3.0 (4.2.1 is not published).
   http-cache-semantics: ">=4.2.1 <5"
   # @expressive-code/core still requests postcss-nested ^6, whose parser line has no security fix.
-  # v8 retains the plugin API; it is ESM and drops Node 18/20, while CI uses Node 24.
+  # v8 retains the plugin API; it is ESM and drops Node 18/20, while CI uses Node 26.
   "postcss-nested": ">=8.0.1 <9"
   # GHSA-rj75-hqrm-r3gf: move the docs tree off the affected 6.x selector-parser line.
   "postcss-selector-parser": ">=7.1.6 <8"
