@@ -29,14 +29,13 @@ overrides:
   "minimatch@11": ">=11.0.8 <12"
   lodash: ">=4.17.24"
   defu: ">=6.1.5"
-  # GHSA-587h-7wmj-h5pm and related launch-editor advisories are fixed in Vite 8.2.4.
-  # Nuxt 4.6.2 requires Vite ^8.3.4. Pin compatible transitive releases below to meet the
-  # three-day release-age stand-off while retaining this patched Vite version.
+  # GHSA-p4f5-76q4-ffq7: network-exposed development servers permit remote code execution.
+  # Nuxt 4.6.4 accepts Vite 8.3.7, which fixes this and earlier Vite advisories.
   # Vitest 4 is required because Vitest 3 caps at Vite 7.
-  vite: "8.3.4"
+  vite: "8.3.7"
   # Mature releases compatible with Vite/Nuxt's ranges, avoiding packages published inside the
   # three-day stand-off window while preserving Nuxt 4.6.2 and Nuxt UI editor compatibility.
-  rolldown: "1.2.14"
+  rolldown: "1.2.18"
   impound: "1.2.0"
   caniuse-lite: "1.0.30001809"
   "@tanstack/vue-virtual": "3.13.47"

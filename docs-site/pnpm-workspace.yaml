@@ -58,7 +58,7 @@ overrides:
   "source-map-js": ">=1.2.2 <2"
   # Astro currently resolves Undici 8.x; 8.12.2 fixes the current security advisories.
   undici: ">=8.12.2 <9"
-  # GHSA-587h-7wmj-h5pm and related launch-editor advisories are fixed in Vite 8.1.6.
-  # Astro 7 accepts the patched Vite 8.1.6 release, avoiding newer Vite/Rolldown packages that
+  # GHSA-p4f5-76q4-ffq7: network-exposed development servers permit remote code execution.
+  # Astro 7 accepts the patched Vite 8.1.7 release, avoiding newer Vite/Rolldown packages that
   # have not cleared the three-day stand-off.
-  vite: "8.1.6"
+  vite: "8.1.7"
