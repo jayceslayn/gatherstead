@@ -1,6 +1,12 @@
 # Require each newly resolved npm release to age for three days, as specified in
 # docs/SECURITY-DEPS.md. Both web and docs lockfiles were checked against this window before enabling.
 minimumReleaseAge: 4320
+# Apply the published matching fixes now for build and artifact jobs. Remove these exceptions after
+# 2026-12-28 22:00 UTC, when all three releases have cleared the three-day window.
+minimumReleaseAgeExclude:
+  - 'glob@15.0.14'
+  - 'minimatch@11.0.26'
+  - '@isaacs/nonrecursive-glob-match@1.1.13'
 patchedDependencies:
   '@mapbox/node-pre-gyp@2.0.3': patches/@mapbox__node-pre-gyp@2.0.3.patch
 allowBuilds:
@@ -25,8 +31,18 @@ overrides:
   node-forge: ">=1.4.4 <2"
   "picomatch@2": "^2.3.2"
   "picomatch@4": "^4.0.4"
-  # GHSA-cf2h-pxjq-68xw and GHSA-c859-jr93-m5j4: fixed on the 11.x line in 11.0.8.
-  "minimatch@11": ">=11.0.8 <12"
+  # GHSA-g3hv-75wg-m249: the 10.x line has no fix. ESLint, typescript-eslint, editorconfig,
+  # and readdir-glob use the retained matching APIs. Set the floor to Glob 15's patched
+  # dependency, which includes the fixes for GHSA-p9q2-3w37-w9wr and GHSA-69rp-mmxg-f33g.
+  "minimatch@10": ">=11.0.26 <12"
+  "minimatch@11": ">=11.0.26 <12"
+  # GHSA-w4g8-mp59-hhc3 and earlier glob advisories: upgrade the copies used by the i18n
+  # lint plugin, Nitro file tracing and js-beautify. All use the retained glob or globSync APIs.
+  "glob@10": ">=15.0.14 <16"
+  "glob@13": ">=15.0.14 <16"
+  # GHSA-wp8c-jm64-5g84: the i18n lint plugin uses parseFragment through require(),
+  # which supports the ESM-only parse5 8 release on Node 26.
+  "@intlify/eslint-plugin-vue-i18n@4>parse5": ">=8.1.1 <9"
   lodash: ">=4.17.24"
   defu: ">=6.1.5"
   # GHSA-p4f5-76q4-ffq7: network-exposed development servers permit remote code execution.
@@ -125,8 +141,8 @@ overrides:
   "@tiptap/core": ">=3.30.5 <4"
   # @tiptap/pm is the peer for core; keep it on the same release line to satisfy editor consumers.
   "@tiptap/pm": ">=3.31.3 <4"
-  # GHSA-rj75-hqrm-r3gf: selector parser nesting DoS; patched on the maintained 7.x line at 7.1.6.
-  "postcss-selector-parser": ">=7.1.6 <8"
+  # GHSA-67xj-gfww-g738: quadratic selector parsing is fixed in 7.1.8.
+  "postcss-selector-parser": ">=7.1.8 <8"
   # GHSA-c8x8-7fp4-3x9w: XSS in paste handling, patched in ProseMirror 1.42.3.
   "prosemirror-view": ">=1.42.3 <2"
   # GHSA-f86p-h4j2-7qgj and GHSA-9wx9-5pv9-3349: serialization injection, patched in 1.6.11.
