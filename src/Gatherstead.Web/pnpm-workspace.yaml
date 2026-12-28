@@ -29,14 +29,13 @@ overrides:
   "minimatch@11": ">=11.0.8 <12"
   lodash: ">=4.17.24"
   defu: ">=6.1.5"
-  # GHSA-587h-7wmj-h5pm and related launch-editor advisories are fixed in Vite 8.2.4.
-  # Nuxt 4.6.2 requires Vite ^8.3.4. Pin compatible transitive releases below to meet the
-  # three-day release-age stand-off while retaining this patched Vite version.
+  # GHSA-p4f5-76q4-ffq7: network-exposed development server RCE, fixed on this line in 8.3.7.
+  # Nuxt requires Vite ^8.3.4; keep Rolldown compatible with the selected release.
   # Vitest 4 is required because Vitest 3 caps at Vite 7.
-  vite: "8.3.4"
+  vite: "8.3.7"
   # Mature releases compatible with Vite/Nuxt's ranges, avoiding packages published inside the
   # three-day stand-off window while preserving Nuxt 4.6.2 and Nuxt UI editor compatibility.
-  rolldown: "1.2.14"
+  rolldown: "1.2.18"
   impound: "1.2.0"
   caniuse-lite: "1.0.30001809"
   "@tanstack/vue-virtual": "3.13.47"
@@ -126,8 +125,8 @@ overrides:
   "@tiptap/core": ">=3.30.5 <4"
   # @tiptap/pm is the peer for core; keep it on the same release line to satisfy editor consumers.
   "@tiptap/pm": ">=3.31.3 <4"
-  # GHSA-rj75-hqrm-r3gf: selector parser nesting DoS; patched on the maintained 7.x line at 7.1.6.
-  "postcss-selector-parser": ">=7.1.6 <8"
+  # GHSA-67xj-gfww-g738: quadratic selector parsing is fixed in 7.1.8.
+  "postcss-selector-parser": ">=7.1.8 <8"
   # GHSA-c8x8-7fp4-3x9w: XSS in paste handling, patched in ProseMirror 1.42.3.
   "prosemirror-view": ">=1.42.3 <2"
   # GHSA-f86p-h4j2-7qgj and GHSA-9wx9-5pv9-3349: serialization injection, patched in 1.6.11.
