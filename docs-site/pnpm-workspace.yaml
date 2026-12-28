@@ -37,6 +37,14 @@ overrides:
   # GHSA-w27v-7q3p-w38r (high) + GHSA-4vpr-x523-8j87 (moderate): two more removeScripts bypasses
   # (namespace/control-char links, and foreignObject HTML), patched 4.1.0.
   svgo: ">=4.1.0 <5"
+  # SVGO uses css-select's public selector API with its own adapter. Node 26 supports the ESM-only
+  # v7 release, which uses CSS What 8 and Domutils 4 together.
+  "svgo@4>css-select": ">=7.0.0 <8"
+  # GHSA-4x64-245j-54h4, GHSA-2xp8-p559-r942, GHSA-9j36-46c5-8qff: fix both selector paths.
+  "svgo@4>css-what": ">=8.1.0 <9"
+  "css-select@7>css-what": ">=8.1.0 <9"
+  # GHSA-42h4-gpjh-8xhf and GHSA-67qx-9g9r-35qr: 4.1.2 includes both fixes and a fixed serializer.
+  "css-select@7>domutils": ">=4.1.2 <5"
   # GHSA-7p8r-x3mc-p8w7 / GHSA-v2hh-gcrm-f6hx (high): host confusion via backslash authority.
   # Reached through ajv; bounded to 3.x since 4.x is a breaking API change.
   # GHSA-5jgf-p345-68v8 / GHSA-f65p-4m7j-42xc / GHSA-fph4-wmhf-6fwf / GHSA-jqff-g426-hqxp (all

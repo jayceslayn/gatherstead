@@ -1,6 +1,12 @@
 # Require each newly resolved npm release to age for three days, as specified in
 # docs/SECURITY-DEPS.md. Both web and docs lockfiles were checked against this window before enabling.
 minimumReleaseAge: 4320
+# Apply the published matching fixes now for build and artifact jobs. Remove these exceptions after
+# 2026-12-28 22:00 UTC, when all three releases have cleared the three-day window.
+minimumReleaseAgeExclude:
+  - 'glob@15.0.14'
+  - 'minimatch@11.0.26'
+  - '@isaacs/nonrecursive-glob-match@1.1.13'
 patchedDependencies:
   '@mapbox/node-pre-gyp@2.0.3': patches/@mapbox__node-pre-gyp@2.0.3.patch
 allowBuilds:
@@ -25,8 +31,18 @@ overrides:
   node-forge: ">=1.4.4 <2"
   "picomatch@2": "^2.3.2"
   "picomatch@4": "^4.0.4"
-  # GHSA-cf2h-pxjq-68xw and GHSA-c859-jr93-m5j4: fixed on the 11.x line in 11.0.8.
-  "minimatch@11": ">=11.0.8 <12"
+  # GHSA-g3hv-75wg-m249: the 10.x line has no fix. ESLint, typescript-eslint, editorconfig,
+  # and readdir-glob use the retained matching APIs. Set the floor to Glob 15's patched
+  # dependency, which includes the fixes for GHSA-p9q2-3w37-w9wr and GHSA-69rp-mmxg-f33g.
+  "minimatch@10": ">=11.0.26 <12"
+  "minimatch@11": ">=11.0.26 <12"
+  # GHSA-w4g8-mp59-hhc3 and earlier glob advisories: upgrade the copies used by the i18n
+  # lint plugin, Nitro file tracing and js-beautify. All use the retained glob or globSync APIs.
+  "glob@10": ">=15.0.14 <16"
+  "glob@13": ">=15.0.14 <16"
+  # GHSA-wp8c-jm64-5g84: the i18n lint plugin uses parseFragment through require(),
+  # which supports the ESM-only parse5 8 release on Node 26.
+  "@intlify/eslint-plugin-vue-i18n@4>parse5": ">=8.1.1 <9"
   lodash: ">=4.17.24"
   defu: ">=6.1.5"
   # GHSA-p4f5-76q4-ffq7: network-exposed development server RCE, fixed on this line in 8.3.7.
