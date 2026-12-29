@@ -12,13 +12,13 @@
     <PackageReference Include="Azure.Identity" Version="1.21.0" />
     <!-- Keep the core driver and Azure auth add-on aligned: their extension assemblies are versioned
          together, and mismatches cause SqlAuthenticationProviderManager initialization to fail. -->
-    <PackageReference Include="Microsoft.Data.SqlClient" Version="7.1.1" />
+    <PackageReference Include="Microsoft.Data.SqlClient" Version="7.1.2" />
     <!-- MDS 7.x provides the Entra ID auth providers (Active Directory Default, etc.) in this
          add-on package. Required for the "Authentication=Active Directory Default" connection string;
          it registers the providers automatically with no code changes. -->
-    <PackageReference Include="Microsoft.Data.SqlClient.Extensions.Azure" Version="7.1.1" />
-    <PackageReference Include="Microsoft.Data.SqlClient.AlwaysEncrypted.AzureKeyVaultProvider" Version="7.1.1" />
-    <PackageReference Include="System.Security.Cryptography.Pkcs" Version="9.0.21" />
+    <PackageReference Include="Microsoft.Data.SqlClient.Extensions.Azure" Version="7.1.2" />
+    <PackageReference Include="Microsoft.Data.SqlClient.AlwaysEncrypted.AzureKeyVaultProvider" Version="7.1.2" />
+    <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.15" />
   </ItemGroup>
 
 </Project>

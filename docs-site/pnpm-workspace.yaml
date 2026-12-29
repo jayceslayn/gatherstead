@@ -9,9 +9,10 @@ allowBuilds:
   sharp: true
 
 # Transitive advisory floors. Deliberately NOT a copy of the web project's override block:
-# astro 7.1.x requires vite ^8, so web's `vite: ">=7.3.2 <8"` bound would break this build.
 # Only add keys here that a resolved version in pnpm-lock.yaml actually needs.
 overrides:
+  # Starlight 0.43 uses Markdown Satteri 0.4. MDX 8.2 requires Satteri 0.5 as a peer.
+  "@astrojs/starlight@0.43>@astrojs/mdx": ">=8.1.6 <8.2"
   # GHSA-mrhx-c7xc-m3w5 (high): oversized constrained collections can exhaust memory; fixed in Zod 4.6.6.
   zod: ">=4.6.6 <5"
   # GHSA-2v37-7h3g-55p8 (high): custom generators loop indefinitely when size is 0. Reached
@@ -21,8 +22,8 @@ overrides:
   # `sharp ^0.34.0 || ^0.35.0` range permits a vulnerable 0.34.x resolution, so keep a direct
   # 0.35.x dependency and bound transitive resolution to that line. Requires node >=20.9.
   # GHSA-rgj7-g3m4-5g8c (high): two more libheif CVEs (GHSA-g89c-p67h-r497, GHSA-2jg2-4ch7-h545),
-  # patched 0.35.4.
-  sharp: ">=0.35.5 <0.36"
+  # patched 0.35.4. Keep the floor aligned with the direct dependency, which the override replaces.
+  sharp: ">=0.35.6 <0.36"
   # GHSA-ch52-4w7c-c8xp: the released fixed version is 4.3.0 (4.2.1 is not published).
   http-cache-semantics: ">=4.2.1 <5"
   # @expressive-code/core still requests postcss-nested ^6, whose parser line has no security fix.
@@ -69,6 +70,5 @@ overrides:
   # Astro currently resolves Undici 8.x; 8.12.2 fixes the current security advisories.
   undici: ">=8.12.2 <9"
   # GHSA-p4f5-76q4-ffq7: network-exposed development servers permit remote code execution.
-  # Astro 7 accepts the patched Vite 8.1.7 release, avoiding newer Vite/Rolldown packages that
-  # have not cleared the three-day stand-off.
-  vite: "8.1.7"
+  # Vite 8.4.5 includes the fix and shares the Rolldown 1.5 release line with Astro 7.5.3.
+  vite: "8.4.5"

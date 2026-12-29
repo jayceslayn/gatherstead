@@ -1,5 +1,5 @@
 ---
-updated: 2026-12-10
+updated: 2026-12-29
 ---
 
 # Dependency Security & Update Policy
@@ -95,13 +95,9 @@ guidance](https://www.cyber.gov.au/ism/2026-12/guidelines-for-system-management#
 - Keep Vue and its internal runtime/SSR renderer packages on the same exact release.
   Do not independently override `@vue/server-renderer`; Vue declares matching
   internal versions, and a separate range can resolve an incompatible renderer.
-- The current simple-git 4 package exposes the named simpleGit export. Nuxt DevTools
-  3.4.1 still imports the removed default export, so
-  [a tracked pnpm patch](../src/Gatherstead.Web/patches/@nuxt__devtools@3.4.1.patch)
-  updates that import. Remove it only after confirming the candidate upstream
-  DevTools package uses the named export; remove its workspace registration and
-  patch file, regenerate the lockfile, and pass a frozen install, `pnpm build`, and
-  `pnpm run lint` from the web project.
+- Keep the simple-git 4 override on a release that satisfies its advisory
+  floor. When updating DevTools, check compatibility with the named `simpleGit`
+  export.
 - Microsoft.Data.SqlClient, its Azure extensions, and the Always Encrypted provider
   must use the same version. The Azure provider requires the matching SQL client
   major.
@@ -109,10 +105,9 @@ guidance](https://www.cyber.gov.au/ism/2026-12/guidelines-for-system-management#
   with the Swashbuckle ASP.NET Core package.
 - Keep each workspace's advisory overrides bounded to compatible major versions;
   their comments describe the affected package and required floor.
-- The CI Node pin uses the December 9 security release, 26.15.0. The requested
-  move to Node 26 was made before the routine major-version stand-off elapsed.
-  Verify the separately hosted Node runtime when assessing the
-  [December Node advisories](https://nodejs.org/en/blog/vulnerability/december-2026-security-releases).
+- CI uses Node 26.15.1, a patch release on the Node 26 line that received the
+  December security fixes. Verify the separately hosted runtime when assessing
+  the [December Node advisories](https://nodejs.org/en/blog/vulnerability/december-2026-security-releases).
 
 ## Open .NET advisories
 
@@ -130,11 +125,20 @@ requires [a tracked compatibility patch](../src/Gatherstead.Web/patches/@mapbox_
 for tar 8's promise-based API. Keep the compatibility tests passing and remove
 the patch only when the upstream consumer supports the resolved tar version.
 
+The web audit detects seven advisories in `node-forge` 1.4.4 through Nuxt,
+Nitro and `listhen`, including two high-severity findings. `listhen` uses Forge
+for development HTTPS with local certificate material. The verified local
+production bundle omits both packages. Keep the development listener local and
+use trusted local certificates. The repository maintainer should recheck
+the audit and verify `node-forge` 1.5.0 or a newer eligible fix starting
+2026-12-30 at 18:30 UTC, when 1.5.0 clears the stand-off. The web audit and
+dependency-review CI gates fail at high severity.
+[GHSA-9qhm-wq3j-j774](https://github.com/advisories/GHSA-9qhm-wq3j-j774),
+[GHSA-q5xr-2c22-5qfr](https://github.com/advisories/GHSA-q5xr-2c22-5qfr).
+
 The web lockfile resolves `deepmerge` 4.3.1 through Nuxt's Nitro build chain.
-[Its advisory](https://github.com/advisories/GHSA-gcqx-w48m-w2h4) lists no patched
-version, and npm has not published 4.3.2. Although the December 2026 audit did not
-report it, recheck the advisory and registry during dependency audits. Do not force an
-unpublished version. The web audit and dependency-review CI gates fail at high severity.
+GitHub withdrew the advisory and npm still lists 4.3.1 as the latest release.
+[GHSA-gcqx-w48m-w2h4](https://github.com/advisories/GHSA-gcqx-w48m-w2h4).
 
 ## Automation and ownership
 
